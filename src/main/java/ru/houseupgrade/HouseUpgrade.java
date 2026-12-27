@@ -69,7 +69,7 @@ public class HouseUpgrade implements ModInitializer {
 
     private static void upgrade(ServerPlayerEntity player, BlockPos pos) {
         if (player.squaredDistanceTo(pos.getX()+0.5, pos.getY()+0.5, pos.getZ()+0.5) > 64) return;
-        World world = player.getServerWorld();
+        World world = player.getEntityWorld();
         BlockState anchor = world.getBlockState(pos);
         if (!anchor.isOf(HOUSE_ANCHOR)) return;
         int next = anchor.get(LEVEL) + 1;
