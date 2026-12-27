@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "level=0": {"model":"minecraft:block/oak_planks"},
+    "level=1": {"model":"minecraft:block/oak_planks"},
+    "level=2": {"model":"minecraft:block/oak_planks"},
+    "level=3": {"model":"minecraft:block/oak_planks"},
+    "level=4": {"model":"minecraft:block/oak_planks"},
+    "level=5": {"model":"minecraft:block/oak_planks"},
+    "level=6": {"model":"minecraft:block/oak_planks"},
+    "level=7": {"model":"minecraft:block/oak_planks"},
+    "level=8": {"model":"minecraft:block/oak_planks"},
+    "level=9": {"model":"minecraft:block/oak_planks"},
+    "level=10": {"model":"minecraft:block/oak_planks"}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "houseupgrade",
+  "version": "${version}",
+  "name": "House Upgrade",
+  "description": "Build a house and upgrade it through ten levels.",
+  "authors": ["House Upgrade Team"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["ru.houseupgrade.HouseUpgrade"],
+    "client": ["ru.houseupgrade.client.HouseUpgradeClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
