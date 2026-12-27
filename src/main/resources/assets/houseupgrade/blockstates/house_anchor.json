@@ -1,15 +1,37 @@
 {
   "variants": {
-    "level=0": {"model":"minecraft:block/oak_planks"},
-    "level=1": {"model":"minecraft:block/oak_planks"},
-    "level=2": {"model":"minecraft:block/oak_planks"},
-    "level=3": {"model":"minecraft:block/oak_planks"},
-    "level=4": {"model":"minecraft:block/oak_planks"},
-    "level=5": {"model":"minecraft:block/oak_planks"},
-    "level=6": {"model":"minecraft:block/oak_planks"},
-    "level=7": {"model":"minecraft:block/oak_planks"},
-    "level=8": {"model":"minecraft:block/oak_planks"},
-    "level=9": {"model":"minecraft:block/oak_planks"},
-    "level=10": {"model":"minecraft:block/oak_planks"}
+    "level=0": {
+      "model": "minecraft:block/oak_planks"
+    },
+    "level=1": {
+      "model": "minecraft:block/oak_planks"
+    },
+    "level=2": {
+      "model": "minecraft:block/spruce_planks"
+    },
+    "level=3": {
+      "model": "minecraft:block/spruce_planks"
+    },
+    "level=4": {
+      "model": "minecraft:block/bricks"
+    },
+    "level=5": {
+      "model": "minecraft:block/bricks"
+    },
+    "level=6": {
+      "model": "minecraft:block/dark_oak_planks"
+    },
+    "level=7": {
+      "model": "minecraft:block/dark_oak_planks"
+    },
+    "level=8": {
+      "model": "minecraft:block/quartz_block"
+    },
+    "level=9": {
+      "model": "minecraft:block/quartz_block"
+    },
+    "level=10": {
+      "model": "minecraft:block/quartz_block"
+    }
   }
 }

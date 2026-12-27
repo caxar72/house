@@ -1,6 +1,6 @@
 {
   "item.houseupgrade.house_kit": "House Kit",
   "block.houseupgrade.house_anchor": "House Foundation",
-  "key.houseupgrade.open": "Open house upgrade menu",
-  "category.houseupgrade": "House Upgrade"
+  "key.houseupgrade.open": "Open house upgrades",
+  "key.category.houseupgrade.main": "House Upgrade"
 }

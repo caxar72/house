@@ -3,8 +3,8 @@
   "id": "houseupgrade",
   "version": "${version}",
   "name": "House Upgrade",
-  "description": "Build a house and upgrade it through ten levels.",
-  "authors": ["House Upgrade Team"],
+  "description": "Build and upgrade your own house.",
+  "authors": ["HouseUpgrade Team"],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
