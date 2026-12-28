@@ -185,6 +185,10 @@ public class HouseUpgrade implements ModInitializer {
         if(level>=6) { set(w,p.add(-r-3,1,0),Blocks.LANTERN); set(w,p.add(r+3,1,0),Blocks.LANTERN); }
         if(level>=8) { set(w,p.add(-2,1,r+4),Blocks.FLOWERING_AZALEA_LEAVES); set(w,p.add(2,1,r+4),Blocks.FLOWERING_AZALEA_LEAVES); }
         if(level>=10) { set(w,p.add(0,h+3,0),Blocks.BEACON); }
+
+        // The anchor is the persistent marker used by the G key search and by upgrades.
+        // Building decorations may temporarily cover the center block, so restore it last.
+        w.setBlockState(p, HOUSE_ANCHOR.getDefaultState().with(LEVEL, level), 3);
     }
     private static void set(World w, BlockPos p, Block b) { w.setBlockState(p,b.getDefaultState()); }
 }
