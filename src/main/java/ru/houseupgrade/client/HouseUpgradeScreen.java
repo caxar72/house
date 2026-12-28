@@ -15,7 +15,8 @@ import ru.houseupgrade.HouseUpgrade;
 
 public class HouseUpgradeScreen extends Screen {
     private final BlockPos house;
-    private float panelProgress = 0f;
+    private float drawer = 0f;
+    private float glow = 0f;
     private ButtonWidget upgradeButton;
 
     private static final Item[] MATERIALS = {
@@ -29,6 +30,9 @@ public class HouseUpgradeScreen extends Screen {
         "Золотой особняк", "Алмазная резиденция", "Кварцевый дворец",
         "Изумрудная усадьба", "Аметистовый замок", "Легендарный дом"
     };
+    private static final int GOLD = 0xFFFFC66D;
+    private static final int MUTED = 0xFF9A9AA5;
+    private static final int WHITE = 0xFFF4F1EA;
 
     public HouseUpgradeScreen(BlockPos house) {
         super(Text.literal("Улучшение дома"));
@@ -43,81 +47,128 @@ public class HouseUpgradeScreen extends Screen {
     }
 
     @Override protected void init() {
-        int y = height - 58;
+        int baseX = Math.max(width / 2 - 30, 250);
+        int y = height - 66;
         upgradeButton = addDrawableChild(ButtonWidget.builder(Text.literal("✦  УЛУЧШИТЬ ДОМ"), b -> {
             ClientPlayNetworking.send(new HouseUpgrade.UpgradePayload(house));
             close();
-        }).dimensions(width / 2 - 92, y, 184, 28).build());
+        }).dimensions(baseX, y, 184, 28).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close())
-            .dimensions(width / 2 - 92, y + 34, 184, 20).build());
+            .dimensions(baseX + 194, y, 88, 28).build());
+    }
+
+    private void panel(DrawContext c, int x, int y, int w, int h, int fill) {
+        c.fill(x - 5, y - 5, x + w + 5, y + h + 5, 0x50000000);
+        c.fill(x, y, x + w, y + h, fill);
+        c.fill(x, y, x + w, y + 2, 0xFF5C5141);
+        c.fill(x, y + h - 2, x + w, y + h, 0xFF171512);
     }
 
     @Override public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         int lvl = level();
-        boolean hoverPanel = mouseX >= 12 && mouseX <= 250 && mouseY >= 70 && mouseY <= height - 18;
-        panelProgress = MathHelper.lerp(0.22f, panelProgress, hoverPanel ? 1f : 0f);
+        boolean hoverDrawer = mouseX >= 12 && mouseX <= 245 && mouseY >= 112 && mouseY <= height - 82;
+        drawer = MathHelper.lerp(Math.min(1f, delta * 0.22f + 0.08f), drawer, hoverDrawer ? 1f : 0f);
+        long now = System.currentTimeMillis();
+        glow = (float)(0.5 + 0.5 * Math.sin(now / 520.0));
 
-        c.fill(0, 0, width, height, 0xD9081018);
-        // Main frame
-        int left = Math.max(270, width / 2 - 245), right = Math.min(width - 28, width / 2 + 245);
-        int top = 92, bottom = height - 92;
-        c.fill(left, top, right, bottom, 0xF0182634);
-        c.fill(left, top, right, top + 2, 0xFF55D6C2);
-        c.fill(left, bottom - 2, right, bottom, 0xFF28495B);
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal("УЛУЧШЕНИЕ ДОМА"), width / 2, 28, 0xFFF3FAFF);
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal("ТВОЙ ДОМ  •  ПУТЬ К СОВЕРШЕНСТВУ"), width / 2, 48, 0xFF83A9B8);
+        // Dimmed world and warm ambient accents.
+        c.fill(0, 0, width, height, 0xB9000000);
+        c.fill(0, 0, width, 3, 0xFFB77B35);
+        c.fill(0, height - 3, width, height, 0xFF332316);
 
-        // Level path across the top
-        int pathY = 76, pathLeft = Math.max(110, width / 2 - 220), pathRight = Math.min(width - 110, width / 2 + 220);
-        c.fill(pathLeft, pathY + 5, pathRight, pathY + 7, 0xFF344A59);
-        int completedX = pathLeft + (pathRight - pathLeft) * lvl / 10;
-        c.fill(pathLeft, pathY + 5, completedX, pathY + 7, 0xFF55D6C2);
+        int frameW = Math.min(760, width - 70);
+        int frameH = Math.min(470, height - 118);
+        int left = (width - frameW) / 2 + 28;
+        int top = Math.max(100, (height - frameH) / 2 + 24);
+        int bottom = top + frameH;
+        panel(c, left, top, frameW, frameH, 0xF20A0908);
+        c.fill(left + 1, top + 1, left + 5, bottom - 1, 0xFFFFC66D);
+
+        // Header.
+        c.drawTextWithShadow(textRenderer, Text.literal("HOUSE  /  UPGRADE STUDIO"), left + 24, top + 17, GOLD);
+        c.drawTextWithShadow(textRenderer, Text.literal("ПУТЬ РАЗВИТИЯ ТВОЕГО ДОМА"), left + 24, top + 34, MUTED);
+        c.drawTextWithShadow(textRenderer, Text.literal("LVL " + lvl + " / 10"), left + frameW - 84, top + 22, GOLD);
+
+        // Ten-step progression track.
+        int trackX = left + 30;
+        int trackY = top + 70;
+        int trackW = frameW - 60;
+        c.fill(trackX, trackY + 5, trackX + trackW, trackY + 8, 0xFF302A23);
+        c.fill(trackX, trackY + 5, trackX + trackW * lvl / 10, trackY + 8, 0xFFD49A4E);
         for (int i = 0; i <= 10; i++) {
-            int x = pathLeft + (pathRight - pathLeft) * i / 10;
-            int color = i < lvl ? 0xFF55D6C2 : i == lvl ? 0xFFFFD477 : 0xFF536B7B;
-            c.fill(x - 5, pathY, x + 5, pathY + 12, color);
-            c.drawCenteredTextWithShadow(textRenderer, Text.literal("" + i), x, pathY + 15, i == lvl ? 0xFFFFE1A1 : 0xFF9CB1BE);
+            int x = trackX + trackW * i / 10;
+            int color = i < lvl ? 0xFFFFC66D : i == lvl ? 0xFFFFE0A3 : 0xFF5A5146;
+            int r = i == lvl ? 5 : 3;
+            c.fill(x - r, trackY + 4 - r, x + r + 1, trackY + 9 + r, color);
+            c.drawCenteredTextWithShadow(textRenderer, Text.literal("" + i), x, trackY + 17,
+                i == lvl ? GOLD : i < lvl ? 0xFFD5B17C : MUTED);
         }
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal("УРОВЕНЬ " + lvl + " / 10"), width / 2, 112, 0xFF55D6C2);
 
-        // Center information
-        String name = lvl == 0 ? "Начальный дом" : LEVEL_NAMES[Math.min(lvl - 1, 9)];
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal(name), width / 2, 143, 0xFFFFFFFF);
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal(lvl == 10 ? "ТВОЙ ДОМ ДОСТИГ ВЕРШИНЫ" : "Следующий этап сделает дом ещё лучше"), width / 2, 166, 0xFFB4C7D2);
+        // Main content area.
+        int contentX = left + 30;
+        int contentY = top + 112;
+        int contentW = frameW - 60;
+        int contentH = frameH - 142;
+        c.fill(contentX, contentY, contentX + contentW, contentY + contentH, 0xFF100F0D);
+        c.fill(contentX, contentY, contentX + contentW, contentY + 1, 0xFF393026);
+
+        String currentName = lvl == 0 ? "Первый дом" : LEVEL_NAMES[Math.min(lvl - 1, 9)];
+        c.drawTextWithShadow(textRenderer, Text.literal("ТЕКУЩАЯ СТУПЕНЬ"), contentX + 20, contentY + 18, MUTED);
+        c.drawTextWithShadow(textRenderer, Text.literal(currentName), contentX + 20, contentY + 38, WHITE);
+        c.drawTextWithShadow(textRenderer, Text.literal(lvl == 10 ? "МАКСИМАЛЬНЫЙ УРОВЕНЬ" : "СЛЕДУЮЩЕЕ УЛУЧШЕНИЕ"), contentX + 20, contentY + 78, GOLD);
+
         if (lvl < 10) {
-            c.drawCenteredTextWithShadow(textRenderer, Text.literal("СЛЕДУЮЩИЙ УРОВЕНЬ  " + (lvl + 1)), width / 2, 204, 0xFFFFD477);
-            ItemStack stack = new ItemStack(MATERIALS[lvl]);
-            int itemX = width / 2 - 82;
-            c.drawItem(stack, itemX, 224);
-            c.drawTextWithShadow(textRenderer, Text.literal(COSTS[lvl] + " × " + stack.getName().getString()), itemX + 25, 229, 0xFFEAF4F8);
-            c.drawCenteredTextWithShadow(textRenderer, Text.literal("Наведи на левую панель, чтобы увидеть все требования"), width / 2, 260, 0xFF8099A8);
+            ItemStack item = new ItemStack(MATERIALS[lvl]);
+            int cardX = contentX + 20;
+            int cardY = contentY + 99;
+            int cardW = Math.min(310, contentW - 40);
+            c.fill(cardX, cardY, cardX + cardW, cardY + 58, 0xFF211B14);
+            c.fill(cardX, cardY, cardX + 3, cardY + 58, 0xFFD49A4E);
+            c.drawItem(item, cardX + 14, cardY + 17);
+            c.drawTextWithShadow(textRenderer, Text.literal(item.getName().getString()), cardX + 43, cardY + 13, WHITE);
+            c.drawTextWithShadow(textRenderer, Text.literal("Нужно: " + COSTS[lvl] + " шт."), cardX + 43, cardY + 31, GOLD);
+            c.drawTextWithShadow(textRenderer, Text.literal("ЭТАП " + (lvl + 1) + "  →  " + LEVEL_NAMES[lvl]), cardX, cardY + 72, MUTED);
+            int barW = Math.min(310, contentW - 40);
+            c.fill(cardX, cardY + 91, cardX + barW, cardY + 95, 0xFF393026);
+            c.fill(cardX, cardY + 91, cardX + (int)(barW * ((lvl + 1) / 10.0)), cardY + 95, 0xFFD49A4E);
         } else {
-            c.drawCenteredTextWithShadow(textRenderer, Text.literal("✦  ВСЕ 10 УРОВНЕЙ ОТКРЫТЫ  ✦"), width / 2, 232, 0xFFFFD477);
+            c.drawCenteredTextWithShadow(textRenderer, Text.literal("✦  ТЫ ПОСТРОИЛ ЛЕГЕНДАРНЫЙ ДОМ  ✦"), contentX + contentW / 2, contentY + 130, GOLD);
         }
 
-        // Expanding materials drawer on the left
-        int panelW = (int)(48 + 174 * panelProgress);
-        int panelTop = 118, panelBottom = Math.min(height - 82, panelTop + 318);
-        c.fill(12, panelTop, 12 + panelW, panelBottom, 0xF0192B3A);
-        c.fill(12 + panelW - 2, panelTop, 12 + panelW, panelBottom, 0xFF55D6C2);
-        c.drawCenteredTextWithShadow(textRenderer, Text.literal("≡"), 36, panelTop + 15, 0xFF55D6C2);
-        if (panelProgress > 0.08f) {
-            int alpha = MathHelper.clamp((int)(panelProgress * 255), 0, 255);
-            c.drawTextWithShadow(textRenderer, Text.literal("МАТЕРИАЛЫ УРОВНЕЙ"), 57, panelTop + 14, (alpha << 24) | 0xEAF6FF);
-            c.drawTextWithShadow(textRenderer, Text.literal("Текущий этап: " + (lvl == 10 ? "MAX" : lvl + 1)), 57, panelTop + 31, (alpha << 24) | 0x8FAFBD);
+        // Left navigation drawer: compact rail expands smoothly on hover.
+        int drawerW = (int)(54 + 174 * drawer);
+        int drawerX = 12;
+        int drawerY = top + 5;
+        int drawerH = Math.min(frameH - 10, height - drawerY - 24);
+        panel(c, drawerX, drawerY, drawerW, drawerH, 0xF20C0B09);
+        c.drawCenteredTextWithShadow(textRenderer, Text.literal("⌂"), drawerX + 27, drawerY + 18, GOLD);
+        int textAlpha = MathHelper.clamp((int)(drawer * 255), 0, 255);
+        if (drawer > 0.04f) {
+            int col = (textAlpha << 24) | 0x00F4EBDD;
+            c.drawTextWithShadow(textRenderer, Text.literal("ДОМ И УЛУЧШЕНИЯ"), drawerX + 56, drawerY + 20, col);
+            c.drawTextWithShadow(textRenderer, Text.literal("МАТЕРИАЛЫ ПО УРОВНЯМ"), drawerX + 56, drawerY + 42, (textAlpha << 24) | 0x00C5A978);
             for (int i = 0; i < 10; i++) {
-                int yy = panelTop + 51 + i * 20;
-                if (yy + 21 > panelBottom) break;
+                int yy = drawerY + 67 + i * 25;
+                if (yy + 23 > drawerY + drawerH - 8) break;
                 boolean done = i < lvl;
-                c.fill(51, yy - 3, 12 + panelW - 8, yy + 19, i == lvl ? 0xFF294A50 : 0x552E4050);
-                c.drawItem(new ItemStack(MATERIALS[i]), 56, yy - 1);
-                c.drawTextWithShadow(textRenderer, Text.literal((i + 1) + ". " + COSTS[i] + " × " + MATERIALS[i].getName().getString()), 80, yy + 4,
-                    done ? 0xFF7FAF9D : i == lvl ? 0xFFFFD477 : 0xFFB6C7D0);
-                if (done) c.drawTextWithShadow(textRenderer, Text.literal("✓"), 12 + panelW - 23, yy + 4, 0xFF55D6C2);
+                boolean active = i == lvl;
+                c.fill(drawerX + 8, yy - 3, drawerX + drawerW - 8, yy + 21,
+                    active ? 0xFF392A18 : done ? 0xFF1D211B : 0xFF151310);
+                c.drawItem(new ItemStack(MATERIALS[i]), drawerX + 14, yy);
+                c.drawTextWithShadow(textRenderer, Text.literal((i + 1) + ". " + COSTS[i] + " × " + MATERIALS[i].getName().getString()),
+                    drawerX + 39, yy + 5, done ? 0xFF9CB89A : active ? GOLD : 0xFFB8B0A4);
+                if (done) c.drawTextWithShadow(textRenderer, Text.literal("✓"), drawerX + drawerW - 22, yy + 5, 0xFF9BCB8A);
+            }
+        } else {
+            for (int i = 0; i < 5; i++) {
+                c.drawCenteredTextWithShadow(textRenderer, Text.literal(new String[]{"◆", "◇", "✦", "▣", "⌂"}[i]), drawerX + 27, drawerY + 65 + i * 39, i == 0 ? GOLD : MUTED);
             }
         }
 
-        if (lvl >= 10) upgradeButton.active = false;
+        if (upgradeButton != null) {
+            upgradeButton.active = lvl < 10;
+            if (lvl >= 10) upgradeButton.setMessage(Text.literal("ДОМ УЛУЧШЕН ДО МАКСИМУМА"));
+        }
         super.render(c, mouseX, mouseY, delta);
     }
 
