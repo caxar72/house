@@ -28,8 +28,8 @@ public class HouseUpgradeClient implements ClientModInitializer {
     }
     private BlockPos findHouse(MinecraftClient client) {
         BlockPos origin=client.player.getBlockPos(), best=null;
-        double bestD=64.0;
-        for(BlockPos pos:BlockPos.iterate(origin.add(-8,-5,-8),origin.add(8,5,8))) {
+        double bestD=576.0;
+        for(BlockPos pos:BlockPos.iterate(origin.add(-24,-12,-24),origin.add(24,12,24))) {
             if(client.world.getBlockState(pos).isOf(HouseUpgrade.HOUSE_ANCHOR)) {
                 double d=client.player.squaredDistanceTo(pos.getX()+0.5,pos.getY()+0.5,pos.getZ()+0.5);
                 if(d<bestD){bestD=d;best=pos.toImmutable();}
