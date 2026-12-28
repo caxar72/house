@@ -18,6 +18,8 @@ public class HouseUpgradeScreen extends Screen {
     private float drawer = 0f;
     private float glow = 0f;
     private ButtonWidget upgradeButton;
+    private int levelWhenOpened;
+    private long requestAt = 0L;
 
     private static final Item[] MATERIALS = {
         Items.OAK_PLANKS, Items.COBBLESTONE, Items.IRON_INGOT, Items.GLASS,
@@ -37,6 +39,7 @@ public class HouseUpgradeScreen extends Screen {
     public HouseUpgradeScreen(BlockPos house) {
         super(Text.literal("Улучшение дома"));
         this.house = house;
+        this.levelWhenOpened = level();
     }
 
     private int level() {
@@ -51,7 +54,9 @@ public class HouseUpgradeScreen extends Screen {
         int y = height - 66;
         upgradeButton = addDrawableChild(ButtonWidget.builder(Text.literal("✦  УЛУЧШИТЬ ДОМ"), b -> {
             ClientPlayNetworking.send(new HouseUpgrade.UpgradePayload(house));
-            close();
+            requestAt = System.currentTimeMillis();
+            upgradeButton.active = false;
+            upgradeButton.setMessage(Text.literal("УЛУЧШЕНИЕ ОТПРАВЛЕНО..."));
         }).dimensions(baseX, y, 184, 28).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close())
             .dimensions(baseX + 194, y, 88, 28).build());
@@ -166,8 +171,14 @@ public class HouseUpgradeScreen extends Screen {
         }
 
         if (upgradeButton != null) {
-            upgradeButton.active = lvl < 10;
+            if (lvl > levelWhenOpened) {
+                levelWhenOpened = lvl;
+                requestAt = 0L;
+            }
+            boolean waiting = requestAt != 0L && System.currentTimeMillis() - requestAt < 3000L;
+            upgradeButton.active = lvl < 10 && !waiting;
             if (lvl >= 10) upgradeButton.setMessage(Text.literal("ДОМ УЛУЧШЕН ДО МАКСИМУМА"));
+            else if (!waiting) upgradeButton.setMessage(Text.literal("✦  УЛУЧШИТЬ ДОМ"));
         }
         super.render(c, mouseX, mouseY, delta);
     }
