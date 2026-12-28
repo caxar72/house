@@ -1,12 +1,12 @@
 # House Upgrade
 
-Fabric mod for Minecraft 1.21.11 (Java 21).
+Fabric mod for Minecraft 1.21.11, Java 21.
 
-- Craft a House Kit from 9 planks of any type.
-- Place the kit to create a house.
-- Stand within 8 blocks of the house and press **G** to open the upgrade menu.
-- Upgrade costs are checked and consumed by the server.
+- Craft the House Kit from 9 planks.
+- Place it to generate a starter house.
+- Press G near the house to open the upgrade menu.
+- Bring materials to upgrade through 10 levels.
 
-Build with `gradle build`. The output JAR is in `build/libs/`.
+Build with `gradle build`. GitHub Actions uploads the JAR as `HouseUpgrade-JAR`.
 
-Note: this source archive has not been compiled in this environment. If Minecraft still crashes on startup, the current `crash-reports` file is needed to identify the exact runtime exception.
+Note: this is an initial implementation; verify the build in GitHub Actions before installing.

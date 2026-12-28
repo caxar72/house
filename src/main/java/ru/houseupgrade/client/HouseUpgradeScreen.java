@@ -21,7 +21,7 @@ public class HouseUpgradeScreen extends Screen {
             .dimensions(cx-70,y+55,140,20).build());
     }
     @Override public void render(DrawContext context,int mouseX,int mouseY,float delta) {
-        renderBackground(context,mouseX,mouseY,delta);
+        context.fill(0, 0, width, height, 0xC0101010);
         context.drawCenteredTextWithShadow(textRenderer,title,width/2,height/2-45,0xFFFFFF);
         context.drawCenteredTextWithShadow(textRenderer,Text.literal("Материалы списываются из инвентаря"),width/2,height/2-20,0xAAAAAA);
         context.drawCenteredTextWithShadow(textRenderer,Text.literal("10 уровней улучшения"),width/2,height/2-5,0xAAAAAA);
