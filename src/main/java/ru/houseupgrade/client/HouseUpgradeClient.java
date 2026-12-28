@@ -20,9 +20,11 @@ public class HouseUpgradeClient implements ClientModInitializer {
             "key.houseupgrade.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, category));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
-                if (client.player == null || client.world == null) continue;
-                BlockPos house=findHouse(client);
-                if(house!=null) client.setScreen(new HouseUpgradeScreen(house));
+                if (client.player == null || client.world == null || client.currentScreen != null) continue;
+                BlockPos house = findHouse(client);
+                if (house != null) {
+                    client.setScreen(new HouseUpgradeScreen(house));
+                }
             }
         });
     }
